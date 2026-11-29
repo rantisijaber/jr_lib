@@ -117,7 +117,7 @@ typedef struct {
     void(*destroy)(void* instance);
 } jr_list;
 
-#define make_list(kind, T, NAME, capacity)              \
+#define make_list(kind, NAME, capacity)              \
     (jr_list) {                                         \
             .instance = make_##NAME##_##kind(capacity), \
             .get_size = NAME##_##kind##_size,           \
@@ -253,13 +253,15 @@ typedef struct {
     } NAME##_fstack;                                                                              \
                                                                                                   \
     NAME##_fstack make_##NAME##_fstack(usz init_capacity) {                                       \
+        void* temp = malloc(sizeof(T) * init_capacity);                                           \
+        ERROR_CHECK(temp == NULL, "Could not alloc memory", exit(EXIT_FAILURE));                  \
         return (NAME##_fstack) {                                                                  \
-            .data = (T *) malloc(sizeof(T) * init_capacity),                                      \
+            .data = (T *) temp,                                                                   \
             .pos = 0,                                                                             \
             .capacitry = init_capacity                                                            \
         };                                                                                        \
     }                                                                                             \
-    void NAME##_fstack_push(void* instance, void* element) {                                      \
+    static inline void NAME##_fstack_push(void* instance, void* element) {                        \
         NAME##_fstack* stack = (NAME##_fstack *) instance;                                        \
         T casted_element = *(T *) element;                                                        \
         WARNING_CHECK(stack->pos == stack->capacity, "Cannot push to stack, stack full", return); \
@@ -267,95 +269,96 @@ typedef struct {
                                                                                                   \
     }                                                                                             \
                                                                                                   \
-    void* NAME##_fstack_peek(void* instance) {                                                    \
-        NAME##_fstack stack = (NAME##_fstack *) instance;                                         \
+    static inline void* NAME##_fstack_peek(void* instance) {                                      \
+        NAME##_fstack* stack = (NAME##_fstack *) instance;                                        \
         WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return NULL);               \
-        return stack->data[stack->pos];                                                           \
+        return &stack->data[stack->pos];                                                          \
     }                                                                                             \
                                                                                                   \
-    void* NAME##_fstack_pop(void* instance) {                                                     \
-        NAME##_fstack stack = (NAME##_fstack *) instance;                                         \
+    static inline void* NAME##_fstack_pop(void* instance) {                                       \
+        NAME##_fstack* stack = (NAME##_fstack *) instance;                                        \
         WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return NULL);               \
-        return stack->data[stack->pos--];                                                         \
+        return &stack->data[stack->pos--];                                                        \
     }                                                                                             \
                                                                                                   \
-    bool NAME##_fstack_is_empty(void* instance) {                                                 \
+    static inline bool NAME##_fstack_is_empty(void* instance) {                                   \
         return ((NAME##_fstack *) instance)->pos == 0;                                            \
-    }
+    }                                                                                             \
+                                                                                                  \
+#define GEN_RSTACK_OF(T, NAME)                                                                    \
+    typedef struct {                                                                              \
+        T* data;                                                                                  \
+        usz pos;                                                                                  \
+        usz capacity;                                                                             \
+    } NAME##_rstack;                                                                              \
+                                                                                                  \
+                                                                                                  \
+    static inline NAME##_rstack* make_##NAME##_rstack(usz init_capacity) {                        \
+        void* temp = malloc(sizeof(T) * init_capacity);                                           \
+        ERROR_CHECK(temp == NULL, "Could not allocate memory", exit(EXIT_FAILURE));               \
+        return (NAME##_rstack) {                                                                  \
+            .data = (T *) temp,                                                                   \
+            .pos = 0,                                                                             \
+            .capacitry = init_capacity                                                            \
+        };                                                                                        \
+    }                                                                                             \
+                                                                                                  \
+    static inline void NAME##_rstack_push(void* instance, void* element) {                        \
+        NAME##_rstack* stack = (NAME##_rstack *) instance;                                        \
+        T casted_element = *(T *) element;                                                        \
+        if (stack->pos == stack->capacity) {                                                      \
+            void* temp = realloc(stack->data, sizeof(T) * stack->capacity * 2);                   \
+            ERROR_CHECK(temp == NULL, "Could not realloc for rstack", exit(EXIT_FAILURE));        \
+            stack->data = temp;                                                                   \
+            stack->capacity *= 2;                                                                 \
+        }                                                                                         \
+        stack->data[stack->pos++] = casted_element;                                               \
+                                                                                                  \
+    }                                                                                             \
+                                                                                                  \
+    static inline void* NAME##_rstack_peek(void* instance) {                                      \
+        NAME##_rstack* stack = (NAME##_rstack *) instance;                                        \
+        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return NULL;);              \
+        return &stack->data[stack->pos];                                                          \
+    }                                                                                             \
+                                                                                                  \
+    static inline void* NAME##_rstack_pop(void* instance) {                                       \
+        NAME##_rstack* stack = (NAME##_rstack *) instance;                                        \
+        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return NULL;);              \
+        return &stack->data[stack->pos--];                                                        \
+    }                                                                                             \
+                                                                                                  \
+    static inline bool NAME##_rstack_is_empty(void* instance) {                                   \
+        return ((NAME##_rstack *) instance)->pos == 0;                                            \
+    }                                                                                             \
 
-#define GEN_RSTACK_OF(T, NAME)                                                             \
-    typedef struct {                                                                       \
-        T* data;                                                                           \
-        usz pos;                                                                           \
-        usz capacity;                                                                      \
-    } NAME##_rstack;                                                                       \
-                                                                                           \
-                                                                                           \
-    static inline NAME##_rstack* make_##NAME##_rstack(usz init_capacity) {                 \
-        return (NAME##_rstack) {                                                           \
-            .data = (T *) malloc(sizeof(T) * init_capacity),                               \
-            .pos = 0,                                                                      \
-            .capacitry = init_capacity                                                     \
-        };                                                                                 \
-    }                                                                                      \
-                                                                                           \
-    static inline void NAME##_rstack_push(void* instance, void* element) {                 \
-        NAME##_rstack* stack = (NAME##_rstack *) instance;                                 \
-        T casted_element = *(T *) element;                                                 \
-        if (stack->pos == stack->capacity) {                                               \
-            void* temp = realloc(stack->data, sizeof(T) * stack->capacity * 2);            \
-            ERROR_CHECK(temp == NULL, "Could not realloc for rstack", exit(EXIT_FAILURE)); \
-            stack->data = temp;                                                            \
-            stack->capacity *= 2;                                                          \
-        }                                                                                  \
-        stack->data[stack->pos++] = casted_element;                                        \
-                                                                                           \
-    }                                                                                      \
-                                                                                           \
-    static inline void* NAME##_rstack_peek(void* instance) {                               \
-        NAME##_rstack stack = (NAME##_rstack *) instance;                                  \
-        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return NULL;);       \
-        return &stack->data[stack->pos];                                                   \
-    }                                                                                      \
-                                                                                           \
-    static inline void* NAME##_rstack_pop(void* instance) {                                \
-        NAME##_rstack stack = (NAME##_rstack *) instance;                                  \
-        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return NULL;);       \
-        return stack->data[stack->pos--];                                                  \
-    }                                                                                      \
-                                                                                           \
-    static inline bool NAME##_rstack_is_empty(void* instance) {                            \
-        return ((NAME##_rstack *) instance)->pos == 0;                                     \
-    }                                                                                      \
-
-
-#define make_stack(kind, NAME, capacity)            \
+                                                       \
+#define make_stack(kind, NAME, capacity)               \
     (jr_stack) {                                       \
         .instance =  make_##NAME##_##kind##(capacity), \
         .push = NAME##_##kind##_push,                  \
         .pop = NAME##_##kind##_pop,                    \
         .peek = NAME##_##kind##_peek,                  \
         .is_empty = NAME##_##kind##_is_empty           \
-}
+}                                                      \
 
 
 
-void or_else(jr_consumer consumer);
-
-#define GEN_OPTIONAL_OF(T, NAME)                   \
-    typedef struct {                               \
-        T* value;                                  \
-        bool has_value;                            \
-    } NAME##_optional;                             \
-                                                   \
-    void NAME##_if_exists_do(NAME##_optional* op,  \
-                          jr_consumer consumer) {} \
-                                                   \
-    T NAME##_get_if_exists(NAME##_optional* op) {  \
-        if (op->has_value) return op->value;       \
-    }                                              \
-                                                   \
-    void NAME##_handle_empty(){}                   \
+                                                                \
+#define GEN_OPTIONAL_OF(T, NAME)                                \
+    typedef struct {                                            \
+        T* value;                                               \
+        bool has_value;                                         \
+    } NAME##_optional;                                          \
+                                                                \
+    static inline void NAME##_if_exists_do(NAME##_optional* op, \
+                          jr_consumer consumer) {}              \
+                                                                \
+    static inline T NAME##_get_if_exists(NAME##_optional* op) { \
+        if (op->has_value) return op->value;                    \
+    }                                                           \
+                                                                \
+    static inline void NAME##_handle_empty(){}                  \
 
 
 #endif
