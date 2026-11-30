@@ -27,7 +27,7 @@ typedef int64_t i64;
 #define GiB(amount) (MiB(amount) << 10)
 
 
-
+#define JR_MALLOC(T, count) malloc(sizeof(T) * count)
 
 #define UNUSED(x) void(x)
 #define ALIGNMENT sizeof(void *) * 2
@@ -148,7 +148,7 @@ typedef struct {
         NAME##_arraylist* out =                                                     \
             (NAME##_arraylist*)malloc(sizeof(NAME##_arraylist));                    \
                                                                                     \
-        ERROR_CHECK(MAX_SIZE / sizeof(T) > capacity,                                \
+        ERROR_CHECK(SIZE_MAX / sizeof(T) > capacity,                                \
                     "List too large", exit(EXIT_FAILURE));                          \
         void* temp = malloc(sizeof(T) * capacity);                                  \
         ERROR_CHECK(temp == NULL,                                                   \
