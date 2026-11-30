@@ -1,4 +1,5 @@
 #include "jr_utils.h"
+#include <stdlib.h>
 
 
 
@@ -13,8 +14,12 @@ uintptr_t align_forward(uintptr_t ptr, usz align) {
 
 
 jr_arena* make_arena(usz capacity) {
-    jr_arena* out = (jr_arena *)malloc(sizeof(jr_arena));
-    out->data = (u8 *)malloc(capacity);
+    void *temp_arena = malloc(sizeof(jr_arena));
+    ERROR_CHECK(temp_arena == NULL, "Could not alloc arena", exit(EXIT_FAILURE));
+    jr_arena* out = (jr_arena *)temp_arena;
+    void* temp_data = malloc(capacity);
+    ERROR_CHECK(temp_data == NULL, "Could not allocate memory for arena data", exit(EXIT_FAILURE));
+    out->data = (u8 *)temp_data;
     out->capacity = capacity;
     out->offset = 0;
     return out; 
@@ -29,8 +34,7 @@ void* arena_allocate(void* arena, usz size) {
         casted_arena->offset = n_offset + size;
         return &casted_arena->data[n_offset];
     }
-
-    return NULL;
+    WARN("Arena is full, could not allocate", return NULL);
 }
 
 void arena_destroy(void* arena) {

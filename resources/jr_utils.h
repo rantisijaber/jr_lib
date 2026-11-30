@@ -28,11 +28,13 @@ typedef int64_t i64;
 
 
 
+
 #define UNUSED(x) void(x)
 #define ALIGNMENT sizeof(void *) * 2
 
-#define SV_FORMAT(jr_string_view) "%.*s", (jr_string_view).size, (const char *)(jr_string_view).data
-#define SV_PRINT(jr_string_view) printf(SV_FORMAT(jr_string_view))
+
+#define SV_FORMATTED  %.*s
+#define SV_FORMAT(jr_string_view) (jr_string_view).size, (const char *)(jr_string_view).data
 
 #define ERROR_NCONDITION(message, action)                                                \
     do {                                                                                 \
@@ -61,7 +63,10 @@ typedef int64_t i64;
                                                                                                \
     }                                                                                          \
 
-
+#define WARN(message, action)                                                                  \
+            fprintf(stderr, "Warning: %s {\n\tFile -> %s\n\tLine ->%d\n\tFunction -> %s\n}\n", \
+                    message, __FILE__, __LINE__, __func__);                                    \
+            action;
 
 #define make_allocator(T, capacity)                 \
     (jr_allocator) {                                \
@@ -80,6 +85,12 @@ typedef struct {
     void(*reset)(void* internal_allocator);
 } jr_allocator;
 
+
+
+typedef struct {
+    void* instance;
+    void*(*get)(void* instance);
+} jr_collection;
 
 
 typedef struct {
@@ -284,7 +295,7 @@ typedef struct {
     static inline bool NAME##_fstack_is_empty(void* instance) {                                   \
         return ((NAME##_fstack *) instance)->pos == 0;                                            \
     }                                                                                             \
-                                                                                                  \
+
 #define GEN_RSTACK_OF(T, NAME)                                                                    \
     typedef struct {                                                                              \
         T* data;                                                                                  \
@@ -341,7 +352,6 @@ typedef struct {
         .peek = NAME##_##kind##_peek,                  \
         .is_empty = NAME##_##kind##_is_empty           \
 }                                                      \
-
 
 
                                                                 \
