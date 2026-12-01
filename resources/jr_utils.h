@@ -77,7 +77,7 @@ constexpr usz DEFAULT_CAP = 64;
 
 #define make_allocator(T, capacity)                 \
     (jr_allocator) {                                \
-        .internal_allocator = make_##T##(capacity), \
+        .internal_allocator = make_##T(capacity), \
         .allocate = T##_allocate,                   \
         .destroy = T##_destroy,                     \
         .reset = T##_reset                          \
@@ -353,7 +353,7 @@ typedef struct {
                                                        \
 #define make_stack(kind, NAME, capacity)               \
     (jr_stack) {                                       \
-        .instance =  make_##NAME##_##kind##(capacity), \
+        .instance =  make_##NAME##_##kind(capacity), \
         .push = NAME##_##kind##_push,                  \
         .pop = NAME##_##kind##_pop,                    \
         .peek = NAME##_##kind##_peek,                  \
