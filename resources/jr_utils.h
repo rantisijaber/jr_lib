@@ -66,7 +66,7 @@ constexpr usz DEFAULT_CAP = 64;
             action;                                                                            \
         }                                                                                      \
                                                                                                \
-    }                                                                                          \
+    } while (0)                                                                                \
 
 #define WARN(message, action)                                                              \
     do {                                                                                   \
