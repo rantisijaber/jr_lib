@@ -5,7 +5,6 @@
 #include <ctype.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,6 +20,12 @@ typedef int8_t i8;
 typedef int16_t i16;
 typedef int32_t i32;
 typedef int64_t i64;
+
+
+// #if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 202311L
+// #error "Needs to use C23"
+// #endif
+//
 
 constexpr usz DEFAULT_CAP = 64;
 
@@ -155,7 +160,7 @@ typedef struct {
         NAME##_arraylist* out =                                                     \
             (NAME##_arraylist*)malloc(sizeof(NAME##_arraylist));                    \
                                                                                     \
-        ERROR_CHECK(SIZE_MAX / sizeof(T) > capacity,                                \
+        ERROR_CHECK(SIZE_MAX / sizeof(T) < capacity,                                \
                     "List too large", exit(EXIT_FAILURE));                          \
         void* temp = malloc(sizeof(T) * capacity);                                  \
         ERROR_CHECK(temp == NULL,                                                   \
