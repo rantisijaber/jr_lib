@@ -68,10 +68,12 @@ constexpr usz DEFAULT_CAP = 64;
                                                                                                \
     }                                                                                          \
 
-#define WARN(message, action)                                                                  \
-            fprintf(stderr, "Warning: %s {\n\tFile -> %s\n\tLine ->%d\n\tFunction -> %s\n}\n", \
-                    message, __FILE__, __LINE__, __func__);                                    \
-            action;
+#define WARN(message, action)                                                              \
+    do {                                                                                   \
+        fprintf(stderr, "Warning: %s {\n\tFile -> %s\n\tLine ->%d\n\tFunction -> %s\n}\n", \
+                    message, __FILE__, __LINE__, __func__);                                \
+            action;                                                                        \
+   } while (0)
 
 #define make_allocator(T, capacity)                 \
     (jr_allocator) {                                \
