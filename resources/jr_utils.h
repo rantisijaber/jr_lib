@@ -22,9 +22,14 @@ typedef int16_t i16;
 typedef int32_t i32;
 typedef int64_t i64;
 
+constexpr usz DEFAULT_CAP = 64;
+
+
+
 #define KiB(amount) ((usz)(amount) << 10)
 #define MiB(amount) (KiB(amount) << 10)
 #define GiB(amount) (MiB(amount) << 10)
+
 
 
 #define JR_MALLOC(T, count) malloc(sizeof(T) * count)
@@ -128,15 +133,15 @@ typedef struct {
     void(*destroy)(void* instance);
 } jr_list;
 
-#define make_list(kind, NAME, capacity)              \
+#define make_list(kind, NAME, capacity)                 \
     (jr_list) {                                         \
             .instance = make_##NAME##_##kind(capacity), \
             .get_size = NAME##_##kind##_size,           \
             .append = NAME##_##kind##_append,           \
             .get = NAME##_##kind##_get,                 \
             .destroy = NAME##_##kind##_destroy          \
-        }
-                                                                                    \
+        }                                               \
+
 #define GEN_ARRAYLIST_OF(T, NAME)                                                   \
     typedef struct {                                                                \
         T* data;                                                                    \
@@ -167,7 +172,7 @@ typedef struct {
         NAME##_arraylist* actual_list = (NAME##_arraylist *) list;                  \
         if (actual_list->size == actual_list->capacity) {                           \
             usz resized_capacity = actual_list->capacity * 2;                       \
-            ERROR_CHECK(MAX_SIZE / sizeof(T) < resized_capacity,                    \
+            ERROR_CHECK(SIZE_MAX / sizeof(T) < resized_capacity,                    \
                     "List too large", exit(EXIT_FAILURE));                          \
             void* temp = realloc(actual_list->data, resized_capacity * sizeof(T));  \
             ERROR_CHECK(temp == NULL, "Could not resize list", exit(EXIT_FAILURE)); \
