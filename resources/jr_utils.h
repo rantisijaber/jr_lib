@@ -22,10 +22,10 @@ typedef int32_t i32;
 typedef int64_t i64;
 
 
-// #if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 202311L
-// #error "Needs to use C23"
-// #endif
-//
+#if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 202311L
+#error "Needs to use C23"
+#endif
+
 
 constexpr usz DEFAULT_CAP = 64;
 
@@ -163,7 +163,7 @@ typedef struct {
         ERROR_CHECK(SIZE_MAX / sizeof(T) < capacity,                                \
                     "List too large", exit(EXIT_FAILURE));                          \
         void* temp = malloc(sizeof(T) * capacity);                                  \
-        ERROR_CHECK(temp == NULL,                                                   \
+        ERROR_CHECK(temp == nullptr,                                                   \
                 "Could not allocate memory for new list", exit(EXIT_FAILURE));      \
         out->data = temp;                                                           \
         out->capacity = capacity;                                                   \
@@ -182,7 +182,7 @@ typedef struct {
             ERROR_CHECK(SIZE_MAX / sizeof(T) < resized_capacity,                    \
                     "List too large", exit(EXIT_FAILURE));                          \
             void* temp = realloc(actual_list->data, resized_capacity * sizeof(T));  \
-            ERROR_CHECK(temp == NULL, "Could not resize list", exit(EXIT_FAILURE)); \
+            ERROR_CHECK(temp == nullptr, "Could not resize list", exit(EXIT_FAILURE)); \
                                                                                     \
             actual_list->data = temp;                                               \
             actual_list->capacity *= 2;                                             \
@@ -258,6 +258,15 @@ bool all_match_bi(jr_list* list, void* secondary, jr_predicate predicate);
 
 
 
+
+
+#ifdef __BLOCKS__
+    typedef void(^jr_block_consumer)(void* element);
+
+#endif
+
+
+
 typedef struct {
     void* instance;
 
@@ -277,7 +286,7 @@ typedef struct {
                                                                                                   \
     NAME##_fstack make_##NAME##_fstack(usz init_capacity) {                                       \
         void* temp = malloc(sizeof(T) * init_capacity);                                           \
-        ERROR_CHECK(temp == NULL, "Could not alloc memory", exit(EXIT_FAILURE));                  \
+        ERROR_CHECK(temp == nullptr, "Could not alloc memory", exit(EXIT_FAILURE));                  \
         return (NAME##_fstack) {                                                                  \
             .data = (T *) temp,                                                                   \
             .pos = 0,                                                                             \
@@ -294,13 +303,13 @@ typedef struct {
                                                                                                   \
     static inline void* NAME##_fstack_peek(void* instance) {                                      \
         NAME##_fstack* stack = (NAME##_fstack *) instance;                                        \
-        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return NULL);               \
+        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return nullptr);               \
         return &stack->data[stack->pos];                                                          \
     }                                                                                             \
                                                                                                   \
     static inline void* NAME##_fstack_pop(void* instance) {                                       \
         NAME##_fstack* stack = (NAME##_fstack *) instance;                                        \
-        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return NULL);               \
+        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return nullptr);               \
         return &stack->data[stack->pos--];                                                        \
     }                                                                                             \
                                                                                                   \
@@ -318,7 +327,7 @@ typedef struct {
                                                                                                   \
     static inline NAME##_rstack* make_##NAME##_rstack(usz init_capacity) {                        \
         void* temp = malloc(sizeof(T) * init_capacity);                                           \
-        ERROR_CHECK(temp == NULL, "Could not allocate memory", exit(EXIT_FAILURE));               \
+        ERROR_CHECK(temp == nullptr, "Could not allocate memory", exit(EXIT_FAILURE));               \
         return (NAME##_rstack) {                                                                  \
             .data = (T *) temp,                                                                   \
             .pos = 0,                                                                             \
@@ -331,7 +340,7 @@ typedef struct {
         T casted_element = *(T *) element;                                                        \
         if (stack->pos == stack->capacity) {                                                      \
             void* temp = realloc(stack->data, sizeof(T) * stack->capacity * 2);                   \
-            ERROR_CHECK(temp == NULL, "Could not realloc for rstack", exit(EXIT_FAILURE));        \
+            ERROR_CHECK(temp == nullptr, "Could not realloc for rstack", exit(EXIT_FAILURE));        \
             stack->data = temp;                                                                   \
             stack->capacity *= 2;                                                                 \
         }                                                                                         \
@@ -341,13 +350,13 @@ typedef struct {
                                                                                                   \
     static inline void* NAME##_rstack_peek(void* instance) {                                      \
         NAME##_rstack* stack = (NAME##_rstack *) instance;                                        \
-        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return NULL;);              \
+        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return nullptr;);              \
         return &stack->data[stack->pos];                                                          \
     }                                                                                             \
                                                                                                   \
     static inline void* NAME##_rstack_pop(void* instance) {                                       \
         NAME##_rstack* stack = (NAME##_rstack *) instance;                                        \
-        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return NULL;);              \
+        WARNING_CHECK(stack->pos == 0, "Cannot peek, stack is empty", return nullptr;);              \
         return &stack->data[stack->pos--];                                                        \
     }                                                                                             \
                                                                                                   \
