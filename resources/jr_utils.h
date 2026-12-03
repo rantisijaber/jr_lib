@@ -261,8 +261,9 @@ bool all_match_bi(jr_list* list, void* secondary, jr_predicate predicate);
 
 
 #ifdef __BLOCKS__
-    typedef void(^jr_block_consumer)(void* element);
-
+    typedef void(^jr_block_consumer)(...);
+    typedef void*(^jr_block_function)(...);
+    typedef bool(^jr_block_predicate)(...);
 #endif
 
 
