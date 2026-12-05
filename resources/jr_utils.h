@@ -31,6 +31,9 @@ constexpr usz DEFAULT_CAP = 64;
 
 
 
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define MIN(a, b) ((a) > (b) ? (b) : (a))
+
 #define KiB(amount) ((usz)(amount) << 10)
 #define MiB(amount) (KiB(amount) << 10)
 #define GiB(amount) (MiB(amount) << 10)
@@ -376,21 +379,38 @@ typedef struct {
 }                                                      \
 
 
-                                                                \
-#define GEN_OPTIONAL_OF(T, NAME)                                \
-    typedef struct {                                            \
-        T* value;                                               \
-        bool has_value;                                         \
-    } NAME##_optional;                                          \
-                                                                \
-    static inline void NAME##_if_exists_do(NAME##_optional* op, \
-                          jr_consumer consumer) {}              \
-                                                                \
-    static inline T NAME##_get_if_exists(NAME##_optional* op) { \
-        if (op->has_value) return op->value;                    \
-    }                                                           \
-                                                                \
-    static inline void NAME##_handle_empty(){}                  \
+//                                                                 \
+// #define GEN_OPTIONAL_OF(T, NAME)                                \
+//     typedef struct {                                            \
+//         T* value;                                               \
+//         bool has_value;                                         \
+//     } NAME##_optional;                                          \
+//                                                                 \
+//     static inline void NAME##_if_exists_do(NAME##_optional* op, \
+//                           jr_consumer consumer) {}              \
+//                                                                 \
+//     static inline T NAME##_get_if_exists(NAME##_optional* op) { \
+//         if (op->has_value) return op->value;                    \
+//     }                                                           \
+//                                                                 \
+//     static inline void NAME##_handle_empty(){}                  \
+//
 
 
+usz hash_sv(jr_string_view sv) {
+    usz hash = 5381;
+    for (usz i = 0; i < sv.size; i++) {
+        hash = (((hash << 5) + hash) + sv.data[i]);
+    }
+    return hash;
+}
+
+// u64 hash_64(u64 value);
+
+#define hash(T, value) _Generic((value), \
+    jr_string_view: hash_sv,             \
+    u64: hash_64                        \
+                                         \
+                                         \
+)(value)
 #endif
