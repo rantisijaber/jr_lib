@@ -397,6 +397,39 @@ typedef struct {
 //
 
 
+typedef struct {
+    void* instance;
+
+    void*(*get)(void* instance);
+    void(*add)(void* instance);
+    usz(*size)(void* instance);
+} jr_set;
+
+
+
+
+#define GEN_PAIR_OF(NAME, KT, VT) \
+    typedef struct { KT key; VT value; } NAME##_pair;
+
+typedef struct { void* instance; } jr_pair;
+
+#define GEN_HASHMAP_OF(MAP_NAME, PAIR_NAME, KT, VT) \
+    GEN_PAIR_OF(PAIR_NAME, KT, VT);                 \
+    typedef struct {                                \
+        // Add buckets soon                         \
+        jr_pair kv_pair;                            \
+        usz size;                                   \
+    } MAP_NAME##_hm;
+
+typedef struct {
+    void* instance;
+
+    void*(*get)(void* instance);
+    void(*add)(void* instance);
+    usz(*size)(void* instance);   
+} jr_map;
+
+
 usz hash_sv(jr_string_view sv) {
     usz hash = 5381;
     for (usz i = 0; i < sv.size; i++) {
