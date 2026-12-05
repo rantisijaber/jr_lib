@@ -335,7 +335,7 @@ typedef struct {
         return (NAME##_rstack) {                                                                  \
             .data = (T *) temp,                                                                   \
             .pos = 0,                                                                             \
-            .capacitry = init_capacity                                                            \
+            .capacity = init_capacity                                                            \
         };                                                                                        \
     }                                                                                             \
                                                                                                   \
