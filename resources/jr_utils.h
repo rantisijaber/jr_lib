@@ -431,20 +431,12 @@ typedef struct {
 } jr_map;
 
 
-usz hash_sv(jr_string_view sv) {
-    usz hash = 5381;
-    for (usz i = 0; i < sv.size; i++) {
-        hash = (((hash << 5) + hash) + sv.data[i]);
-    }
-    return hash;
-}
+usz hash_sv(jr_string_view sv);
+u64 hash_64(u64 value);
 
-// u64 hash_64(u64 value);
-
-#define hash(T, value) _Generic((value), \
-    jr_string_view: hash_sv,             \
-    u64: hash_64                        \
-                                         \
-                                         \
+#define hash(value) _Generic((value), \
+    jr_string_view: hash_sv,          \
+    u64: hash_64                      \
+                                      \
 )(value)
 #endif

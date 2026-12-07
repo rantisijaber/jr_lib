@@ -135,3 +135,13 @@ bool all_match_bi(jr_list* list, void* secondary, jr_predicate predicate) {
     }
     return true;    
 }
+
+
+
+usz hash_sv(jr_string_view sv) {
+    usz hash = 5381;
+    for (usz i = 0; i < sv.size; i++) {
+        hash = (((hash << 5) + hash) + sv.data[i]);
+    }
+    return hash;
+}
