@@ -26,13 +26,10 @@ typedef double f64;
 
 
 #if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 202311L
-#error "Needs to use C23"
+    #define DEFAULT_CAP 64
+#else
+    constexpr usz DEFAULT_CAP = 64;
 #endif
-
-
-constexpr usz DEFAULT_CAP = 64;
-// for collections^
-
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
