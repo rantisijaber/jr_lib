@@ -27,8 +27,32 @@ typedef double f64;
 
 #if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 202311L
     #define DEFAULT_CAP 64
+    #define nullptr NULL
+    #include <stdbool.h>
 #else
     constexpr usz DEFAULT_CAP = 64;
+#endif
+
+#if defined(__WIN32)
+    #include <windows.h>
+
+    #define OS_ALLOC(size) VirtualAlloc(nullptr, \
+            size,                                \
+            MEM_COMMIT | MEM_RESERVE,            \
+            PAGE_READWRITE)
+
+    #define OS_FREE(data) VirtualFree((data), 0, MEM_RELEASE)
+#else 
+    
+    #include <sys/mman.h>
+    #define OS_ALLOC(size) mmap(nullptr, \
+            size,                        \
+            PROT_READ | PROT_WRITE,      \
+            MAP_PRIVATE | MAP_ANONYMOUS, \
+            -1,                          \
+            0)
+
+    #define OS_FREE(data, size) munmap((data), (size))
 #endif
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -39,15 +63,13 @@ typedef double f64;
 #define GiB(amount) (MiB(amount) << 10)
 
 
-
-#define JR_MALLOC(T, count) malloc(sizeof(T) * (count)) // dont use
-
-#define UNUSED(x) void(x)
+#define UNUSED(x) ((void)(x))
+#define I_DO_NOTHING
 #define ALIGNMENT sizeof(void *) * 2
 
 
 #define SV_FORMATTED  %.*s
-#define SV_FORMAT(jr_string_view) (jr_string_view).size, (const char *)(jr_string_view).data
+#define SV_FORMAT(jr_string_view) (jr_string_view).size, (char *)(jr_string_view).data
 
 #define ERROR_NCONDITION(message, action)                                                \
     do {                                                                                 \
@@ -100,6 +122,16 @@ typedef struct {
     void(*reset)(void* internal_allocator);
 } jr_allocator;
 
+void* lame_alloc(void* useless, usz size);
+void lame_destroy(void* data);
+void lame_reset(void* useless);
+
+#define make_lame_allocator() (jr_allocator) { \
+    .internal_allocator = nullptr,             \
+    .allocate = lame_alloc,                    \
+    .destroy = lame_destroy,                   \
+    .reset = lame_reset                        \
+}
 
 
 typedef struct {
@@ -113,6 +145,8 @@ typedef struct {
     usz offset;
     usz capacity;
 } jr_arena;
+
+
 
 #define SV_LITERAL(s) (jr_string_view) { \
     .data = (const u8*)(s),              \

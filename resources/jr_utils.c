@@ -3,6 +3,20 @@
 
 
 
+void* lame_alloc(void* useless, usz size) {
+    UNUSED(useless);
+    return malloc(size);
+}
+
+void lame_destroy(void* data) {
+    free(data);
+}
+
+void lame_reset(void* useless) {
+    UNUSED(useless);
+    I_DO_NOTHING;
+}
+
 uintptr_t align_forward(uintptr_t ptr, usz align) {
     uintptr_t result = ptr & ((uintptr_t) align - 1);
     if (result != 0) {
@@ -14,10 +28,10 @@ uintptr_t align_forward(uintptr_t ptr, usz align) {
 
 
 jr_arena* make_arena(usz capacity) {
-    void *temp_arena = malloc(sizeof(jr_arena));
+    void *temp_arena = OS_ALLOC(sizeof(jr_arena));
     ERROR_CHECK(temp_arena == NULL, "Could not alloc arena", exit(EXIT_FAILURE));
     jr_arena* out = (jr_arena *)temp_arena;
-    void* temp_data = malloc(capacity);
+    void* temp_data = OS_ALLOC(capacity);
     ERROR_CHECK(temp_data == NULL, "Could not allocate memory for arena data", exit(EXIT_FAILURE));
     out->data = (u8 *)temp_data;
     out->capacity = capacity;
