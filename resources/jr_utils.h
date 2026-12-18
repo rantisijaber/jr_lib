@@ -111,8 +111,22 @@ typedef double f64;
         .allocate = T##_allocate,                 \
         .destroy = T##_destroy,                   \
         .reset = T##_reset                        \
-    };                                            \
-                                                  \
+    }                                             \
+
+
+
+
+
+typedef struct {
+    u8* data;
+    usz offset;
+    usz capacity;
+} jr_arena;
+
+jr_arena* make_arena(usz capacity);
+void* arena_allocate(void* arena, usz size);
+void arena_destroy(void* arena);
+void arena_reset(void* arena);
 
 typedef struct {
     void* internal_allocator;
@@ -139,12 +153,6 @@ typedef struct {
     void*(*get)(void* instance);
 } jr_collection;
 
-
-typedef struct {
-    u8* data;
-    usz offset;
-    usz capacity;
-} jr_arena;
 
 
 
