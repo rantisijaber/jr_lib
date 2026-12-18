@@ -64,7 +64,7 @@ typedef double f64;
 
 
 #define UNUSED(x) ((void)(x))
-#define I_DO_NOTHING
+#define I_SWEAR_I_DO_NOTHING_I_AM_USELESS
 #define ALIGNMENT sizeof(void *) * 2
 
 

@@ -14,7 +14,7 @@ void lame_destroy(void* data) {
 
 void lame_reset(void* useless) {
     UNUSED(useless);
-    I_DO_NOTHING;
+    I_SWEAR_I_DO_NOTHING_I_AM_USELESS
 }
 
 uintptr_t align_forward(uintptr_t ptr, usz align) {
