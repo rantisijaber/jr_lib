@@ -42,6 +42,7 @@ typedef double f64;
             PAGE_READWRITE)
 
     #define OS_FREE(data) VirtualFree((data), 0, MEM_RELEASE)
+    #define OS_ALLOC_FOS_ALLOC_FAILED nullptr
 #else 
     
     #include <sys/mman.h>
@@ -53,6 +54,7 @@ typedef double f64;
             0)
 
     #define OS_FREE(data, size) munmap((data), (size))
+    #define OS_ALLOC_FAILED MAP_FAILED
 #endif
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
