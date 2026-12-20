@@ -42,7 +42,7 @@ typedef double f64;
             PAGE_READWRITE)
 
     #define OS_FREE(data) VirtualFree((data), 0, MEM_RELEASE)
-    #define OS_ALLOC_FAILED nullptr
+    #define OS_ALLOC_FOS_ALLOC_FAILED nullptr
 #else 
     
     #include <sys/mman.h>
@@ -171,7 +171,7 @@ typedef struct {
 
 
 jr_string_view to_sv(const char* cstring);
-char* to_cstring(jr_string_view* sv);
+char* to_cstring(jr_string_view* sv, jr_allocator* allocator);
 void sv_chop_left(jr_string_view* sv);
 void sv_chop_right(jr_string_view* sv);
 void sv_trim(jr_string_view* sv);
