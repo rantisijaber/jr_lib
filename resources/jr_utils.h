@@ -205,12 +205,12 @@ typedef struct {
                                                                                        \
     static inline NAME##_arraylist* make_##NAME##_arraylist(usz capacity) {            \
         NAME##_arraylist* out =                                                        \
-            (NAME##_arraylist*)OS_ALLOC(sizeof(NAME##_arraylist));                       \
+            (NAME##_arraylist*)malloc(sizeof(NAME##_arraylist));                       \
                                                                                        \
         ERROR_CHECK(SIZE_MAX / sizeof(T) < capacity,                                   \
                     "List too large", exit(EXIT_FAILURE));                             \
-        void* temp = OS_ALLOC(sizeof(T) * capacity);                                     \
-        ERROR_CHECK(temp == OS_ALLOC_FAILED,                                                   \
+        void* temp = malloc(sizeof(T) * capacity);                                     \
+        ERROR_CHECK(temp == nullptr,                                                   \
                 "Could not allocate memory for new list", exit(EXIT_FAILURE));         \
         out->data = temp;                                                              \
         out->capacity = capacity;                                                      \
@@ -229,7 +229,7 @@ typedef struct {
             ERROR_CHECK(SIZE_MAX / sizeof(T) < resized_capacity,                       \
                     "List too large", exit(EXIT_FAILURE));                             \
             void* temp = realloc(actual_list->data, resized_capacity * sizeof(T));     \
-            ERROR_CHECK(temp == OS_ALLOC_FAILED, "Could not resize list", exit(EXIT_FAILURE)); \
+            ERROR_CHECK(temp == nullptr, "Could not resize list", exit(EXIT_FAILURE)); \
                                                                                        \
             actual_list->data = temp;                                                  \
             actual_list->capacity *= 2;                                                \
@@ -333,8 +333,8 @@ typedef struct {
     } NAME##_fstack;                                                                              \
                                                                                                   \
     NAME##_fstack make_##NAME##_fstack(usz init_capacity) {                                       \
-        void* temp = OS_ALLOC(sizeof(T) * init_capacity);                                           \
-        ERROR_CHECK(temp == OS_ALLOC_FAILED, "Could not alloc memory", exit(EXIT_FAILURE));               \
+        void* temp = malloc(sizeof(T) * init_capacity);                                           \
+        ERROR_CHECK(temp == nullptr, "Could not alloc memory", exit(EXIT_FAILURE));               \
         return (NAME##_fstack) {                                                                  \
             .data = (T *) temp,                                                                   \
             .pos = 0,                                                                             \
@@ -374,8 +374,8 @@ typedef struct {
                                                                                               \
                                                                                               \
     static inline NAME##_rstack* make_##NAME##_rstack(usz init_capacity) {                    \
-        void* temp = OS_ALLOC(sizeof(T) * init_capacity);                                       \
-        ERROR_CHECK(temp == OS_ALLOC_FAILED, "Could not allocate memory", exit(EXIT_FAILURE));        \
+        void* temp = malloc(sizeof(T) * init_capacity);                                       \
+        ERROR_CHECK(temp == nullptr, "Could not allocate memory", exit(EXIT_FAILURE));        \
         return (NAME##_rstack) {                                                              \
             .data = (T *) temp,                                                               \
             .pos = 0,                                                                         \
@@ -388,7 +388,7 @@ typedef struct {
         T casted_element = *(T *) element;                                                    \
         if (stack->pos == stack->capacity) {                                                  \
             void* temp = realloc(stack->data, sizeof(T) * stack->capacity * 2);               \
-            ERROR_CHECK(temp == OS_ALLOC_FAILED, "Could not realloc for rstack", exit(EXIT_FAILURE)); \
+            ERROR_CHECK(temp == nullptr, "Could not realloc for rstack", exit(EXIT_FAILURE)); \
             stack->data = temp;                                                               \
             stack->capacity *= 2;                                                             \
         }                                                                                     \
