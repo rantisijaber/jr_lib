@@ -40,7 +40,11 @@ typedef double f64;
             size,                                \
             MEM_COMMIT | MEM_RESERVE,            \
             PAGE_READWRITE)
-
+    
+    #define OS_RESERVE(size) VirtualAlloc(nullptr, \
+        size,                                      \
+        MEM_RESERVE,                               \
+        PAGE_NOACCESS)
     #define OS_FREE(data) VirtualFree((data), 0, MEM_RELEASE)
     #define OS_ALLOC_FAILED nullptr
 #else 
@@ -52,7 +56,11 @@ typedef double f64;
             MAP_PRIVATE | MAP_ANONYMOUS, \
             -1,                          \
             0)
-
+    
+    #define OS_RESERVE(size) mmap(nullptr,   \
+            size, PROT_NONE, MAP_PRIVATE     \
+            | MAP_ANONYMOUS | MAP_NORESERVE, \
+            -1, 0)
     #define OS_FREE(data, size) munmap((data), (size))
     #define OS_ALLOC_FAILED MAP_FAILED
 #endif
@@ -117,6 +125,19 @@ typedef double f64;
 
 
 
+
+typedef struct {
+    u8* data;
+    usz offset;
+    usz capacity;
+    usz page_size;
+    usz pages_allocated;
+} jr_dyarena;
+
+jr_dyarena* make_dyarena();
+void* dyarena_allocate(void* arena, usz size);
+void dyarena_destroy(void* arena);
+void dyarena_reset(void* arena);
 
 
 typedef struct {
@@ -457,14 +478,14 @@ typedef struct {
 
 typedef struct { void* instance; } jr_pair;
 
-#define GEN_HASHMAP_OF(MAP_NAME, PAIR_NAME, KT, VT) \
-    GEN_PAIR_OF(PAIR_NAME, KT, VT);                 \
-    typedef struct {                                \
-        // Add buckets soon                         \
-        jr_pair kv_pair;                            \
-        usz size;                                   \
-    } MAP_NAME##_hm;
-
+// #define GEN_HASHMAP_OF(MAP_NAME, PAIR_NAME, KT, VT) \
+//     GEN_PAIR_OF(PAIR_NAME, KT, VT);                 \
+//     typedef struct {                                \
+//         // Add buckets soon                         \
+//         jr_pair kv_pair;                            \
+//         usz size;                                   \
+//     } MAP_NAME##_hm;                                \
+//
 typedef struct {
     void* instance;
 

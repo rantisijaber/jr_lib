@@ -27,6 +27,10 @@ uintptr_t align_forward(uintptr_t ptr, usz align) {
 }
 
 
+// jr_dyarena* make_dyarena() {
+//
+// } 
+//
 jr_arena* make_arena(usz capacity) {
     void *temp_arena = malloc(sizeof(jr_arena));
     ERROR_CHECK(temp_arena == nullptr, "Could not alloc arena", exit(EXIT_FAILURE));
