@@ -47,9 +47,17 @@ typedef double f64;
         PAGE_NOACCESS)
     #define OS_FREE(data) VirtualFree((data), 0, MEM_RELEASE)
     #define OS_ALLOC_FAILED nullptr
+                                                         
+    static usz get_page_size(void) { 
+        SYSTEM_INFO si;                                  
+        GetSystemInfo(&si);                              
+        return (usz) si.dwAllocationGranularity;         
+    }                                                    
+
 #else 
     
     #include <sys/mman.h>
+    #include <unistd.h>
     #define OS_ALLOC(size) mmap(nullptr, \
             size,                        \
             PROT_READ | PROT_WRITE,      \
@@ -63,6 +71,11 @@ typedef double f64;
             -1, 0)
     #define OS_FREE(data, size) munmap((data), (size))
     #define OS_ALLOC_FAILED MAP_FAILED
+
+    static usz get_page_size(void) {
+        u64 size = sysconf(_SC_PAGESIZE);
+        return size > 0 ? (usz) size : 0;
+    }
 #endif
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -134,7 +147,7 @@ typedef struct {
     usz pages_allocated;
 } jr_dyarena;
 
-jr_dyarena* make_dyarena();
+jr_dyarena* make_dyarena(usz capacity);
 void* dyarena_allocate(void* arena, usz size);
 void dyarena_destroy(void* arena);
 void dyarena_reset(void* arena);
@@ -472,29 +485,28 @@ typedef struct {
 
 
 
-
-#define GEN_PAIR_OF(NAME, KT, VT) \
-    typedef struct { KT key; VT value; } NAME##_pair;
-
-typedef struct { void* instance; } jr_pair;
-
+//
+// #define GEN_PAIR_OF(NAME, KT, VT) \
+//     typedef struct { KT key; VT value; } NAME##_pair;
+//
+// typedef struct { void* instance; } jr_pair;
+//
 // #define GEN_HASHMAP_OF(MAP_NAME, PAIR_NAME, KT, VT) \
 //     GEN_PAIR_OF(PAIR_NAME, KT, VT);                 \
 //     typedef struct {                                \
-//         // Add buckets soon                         \
-//         jr_pair kv_pair;                            \
+//         jr_pair* kv_pair;                            \
 //         usz size;                                   \
 //     } MAP_NAME##_hm;                                \
 //
-typedef struct {
-    void* instance;
-
-    void*(*get)(void* instance);
-    void(*add)(void* instance);
-    usz(*size)(void* instance);   
-} jr_map;
-
-
+// typedef struct {
+//     void* instance;
+//
+//     void*(*get)(void* instance);
+//     void(*add)(void* instance);
+//     usz(*size)(void* instance);   
+// } jr_map;
+//
+//
 usz hash_sv(jr_string_view sv);
 u64 hash_64(u64 value);
 
